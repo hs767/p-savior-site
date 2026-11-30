@@ -27,6 +27,7 @@ body {
 
 a { color: var(--seal); text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
+code { overflow-wrap: anywhere; word-break: break-word; }
 
 .shell { width: min(calc(100% - 36px), var(--max)); margin: 0 auto; }
 

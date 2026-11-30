@@ -12,6 +12,12 @@ zh-cn/support
 "
 
 failed=0
+
+if ! grep -q -E '^code[[:space:]]*\{[^}]*overflow-wrap:[[:space:]]*anywhere' "$root/assets/site.css"; then
+  echo "responsive check failed: inline code cannot wrap at narrow widths" >&2
+  failed=1
+fi
+
 for route in $routes; do
   page="$root/$route/index.html"
   if [ ! -f "$page" ]; then
@@ -37,6 +43,14 @@ if [ "${1:-}" = "--release" ]; then
   fi
   if grep -R -n 'PRE-PUBLICATION REVIEW' "$root" --include='*.html'; then
     echo "release blocked: review banners still present" >&2
+    failed=1
+  fi
+  if grep -R -n -E 'must be checked against the current decision|应按当前决策核对' "$root/en/terms" "$root/zh-cn/terms" --include='*.html'; then
+    echo "release blocked: internal review wording remains in public terms" >&2
+    failed=1
+  fi
+  if grep -R -n 'API 秘钥' "$root/zh-cn/support" --include='*.html'; then
+    echo "release blocked: nonstandard Chinese spelling remains in support page" >&2
     failed=1
   fi
 fi
