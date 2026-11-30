@@ -25,11 +25,16 @@ for route in $routes; do
     failed=1
     continue
   fi
-  if ! grep -q '../../assets/site.css' "$page"; then
-    echo "missing shared stylesheet: /$route/" >&2
+  if ! grep -q '../../assets/site.css?v=20261130-2' "$page"; then
+    echo "missing current cache-busted stylesheet: /$route/" >&2
     failed=1
   fi
 done
+
+if ! grep -q 'assets/site.css?v=20261130-2' "$root/index.html"; then
+  echo "missing current cache-busted stylesheet: /" >&2
+  failed=1
+fi
 
 if grep -R -n -E '(BEGIN [A-Z ]+PRIVATE KEY|Authorization:[[:space:]]*Bearer[[:space:]]+[A-Za-z0-9._-]{12,}|(API_KEY|SECRET|ACCESS_TOKEN)[[:space:]]*=[[:space:]]*[^[:space:]<]{8,}|sk-[A-Za-z0-9_-]{16,})' "$root" --exclude='check-site.sh'; then
   echo "possible credential material found" >&2
